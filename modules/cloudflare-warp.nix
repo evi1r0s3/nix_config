@@ -1,12 +1,12 @@
-{ nixpkgs-default, ... }:
+{ pkgs, ... }:
 {
-    #environment.systemPackages = with nixpkgs-default; [
+    #environment.systemPackages = with pkgs; [
     #    cloudflare-warp
     #];
     services.cloudflare-warp = {
         enable = true;
     };
     environment.systemPackages = [
-        nixpkgs-default.cloudflared
+        pkgs.cloudflared
     ];
 }

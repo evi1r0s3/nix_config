@@ -1,4 +1,4 @@
-{ nixpkgs-default, ... }:
+{ pkgs, ... }:
 {
-  environment.systemPackages = with nixpkgs-default; [ telegram-desktop ];
+  environment.systemPackages = with pkgs; [ telegram-desktop ];
 }

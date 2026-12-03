@@ -1,4 +1,4 @@
-{ nixpkgs-unstable, nixpkgs-default, config, ... }:
+{ pkgs, config, ... }:
 {
     sops.secrets = {
       "singbox/sub/url_unburn" = { };
@@ -47,7 +47,7 @@
             '';
     
     # Install sing-box package
-    environment.systemPackages = [ nixpkgs-unstable.sing-box ];
+    environment.systemPackages = [ pkgs.unstable.sing-box ];
     
     # Create systemd system service for sing-box (requires root for TUN interface)
     systemd.services.singbox = {
@@ -61,7 +61,7 @@
       serviceConfig = {
         Type = "simple";
         # Fixed configuration path - all machines use /etc/sing-box/config.json
-        ExecStart = "${nixpkgs-unstable.sing-box}/bin/sing-box run -c /etc/sing-box/config.json";
+        ExecStart = "${pkgs.unstable.sing-box}/bin/sing-box run -c /etc/sing-box/config.json";
         Restart = "always";
         RestartSec = "5s";
         # Security: Required capabilities for TUN interface
@@ -126,7 +126,7 @@
 #        # --retry-max-time 60: max 60 seconds for all retries
 #        # --connect-timeout 30: connection timeout 30 seconds
 #        # --max-time 120: max total time 120 seconds
-#        ${nixpkgs-default.curl}/bin/curl -fsSL \
+#        ${pkgs.curl}/bin/curl -fsSL \
 #            --retry 3 \
 #            --retry-delay 5 \
 #            --retry-max-time 60 \
@@ -134,7 +134,7 @@
 #            --max-time 120 \
 #            "$SUB_URL_UNBURN" \
 #            -o "$TEMP_SUBURLS"
-#        ${nixpkgs-default.coreutils}/bin/base64 -d "$TEMP_SUBURLS" > "$UNBURN_SUB"
+#        ${pkgs.coreutils}/bin/base64 -d "$TEMP_SUBURLS" > "$UNBURN_SUB"
 #        rm -f "$TEMP_SUBURLS"
 #
 #        echo "Sing-box subscription updated successfully"
@@ -200,7 +200,7 @@
         # --retry-max-time 60: max 60 seconds for all retries
         # --connect-timeout 30: connection timeout 30 seconds
         # --max-time 120: max total time 120 seconds
-        ${nixpkgs-default.curl}/bin/curl -fsSL \
+        ${pkgs.curl}/bin/curl -fsSL \
             --retry 3 \
             --retry-delay 5 \
             --retry-max-time 60 \
@@ -208,7 +208,7 @@
             --max-time 120 \
             "$SUB_URL_BURN" \
             -o "$TEMP_SUBURLS"
-        ${nixpkgs-default.coreutils}/bin/base64 -d "$TEMP_SUBURLS" > "$BURN_SUB"
+        ${pkgs.coreutils}/bin/base64 -d "$TEMP_SUBURLS" > "$BURN_SUB"
         rm -f "$TEMP_SUBURLS"
         
         echo "Sing-box subscription updated successfully"
@@ -300,7 +300,7 @@
                 if [ "$protocol" = "ss" ]; then
                     local base64_part=$(echo "$url_body" | cut -d'#' -f1)
                     local tag=$(echo "$url_body" | cut -d'#' -f2-)
-                    local decoded=$(printf "%s" "$base64_part" | ${nixpkgs-default.coreutils}/bin/base64 -d 2>/dev/null || echo "decode_failed")
+                    local decoded=$(printf "%s" "$base64_part" | ${pkgs.coreutils}/bin/base64 -d 2>/dev/null || echo "decode_failed")
                     if [ "$decoded" != "decode_failed" ]; then
                         local method=$(echo "$decoded" | cut -d':' -f1)
                         local password=$(echo "$decoded" | cut -d':' -f2- | cut -d'@' -f1)
@@ -315,13 +315,13 @@
                             "$tag" "$type" "$server" "$port" "$method" "$password" >> "$TEMP_FILE"
                     printf '"%s",\n' "$tag" >> "$TEMP_TAGS"
                 elif [ "$protocol" = "vmess" ]; then
-                    local decoded=$(printf "%s" "$url_body" | ${nixpkgs-default.coreutils}/bin/base64 -d 2>/dev/null || echo "decode_failed")
+                    local decoded=$(printf "%s" "$url_body" | ${pkgs.coreutils}/bin/base64 -d 2>/dev/null || echo "decode_failed")
                     if [ "$decoded" != "decode_failed" ]; then
-                        local server=$(echo "$decoded" | ${nixpkgs-default.jq}/bin/jq -r '.add')
-                        local port=$(echo "$decoded" | ${nixpkgs-default.jq}/bin/jq -r '.port')
-                        local tag=$(echo "$decoded" | ${nixpkgs-default.jq}/bin/jq -r '.ps')
-                        local uuid=$(echo "$decoded" | ${nixpkgs-default.jq}/bin/jq -r '.id')
-                        local alter_id=$(echo "$decoded" | ${nixpkgs-default.jq}/bin/jq -r '.aid')
+                        local server=$(echo "$decoded" | ${pkgs.jq}/bin/jq -r '.add')
+                        local port=$(echo "$decoded" | ${pkgs.jq}/bin/jq -r '.port')
+                        local tag=$(echo "$decoded" | ${pkgs.jq}/bin/jq -r '.ps')
+                        local uuid=$(echo "$decoded" | ${pkgs.jq}/bin/jq -r '.id')
+                        local alter_id=$(echo "$decoded" | ${pkgs.jq}/bin/jq -r '.aid')
 
                         printf '{"tag":"%s","type":"%s","server":"%s","server_port":%s,"uuid":"%s","alter_id":%s},' \
                             "$tag" "$type" "$server" "$port" "$uuid" "$alter_id" >> "$TEMP_FILE"
@@ -341,14 +341,14 @@
                     local server_part=$(echo "$url_body" | cut -d'@' -f2-)
 
                     # Base64解码（添加padding）
-                    base64_part=$(printf "%s" "$base64_part" | sed 's/./&/g' | ${nixpkgs-default.gawk}/bin/awk '{
+                    base64_part=$(printf "%s" "$base64_part" | sed 's/./&/g' | ${pkgs.gawk}/bin/awk '{
                         len=length($0);
                         pad=(4-len%4)%4;
                         printf "%s", $0;
                         for(i=0;i<pad;i++) printf "="
                     }')
 
-                    local decoded=$(printf "%s" "$base64_part" | ${nixpkgs-default.coreutils}/bin/base64 -d 2>/dev/null || echo "decode_failed")
+                    local decoded=$(printf "%s" "$base64_part" | ${pkgs.coreutils}/bin/base64 -d 2>/dev/null || echo "decode_failed")
 
                     if [ "$decoded" != "decode_failed" ]; then
                         # 提取方法和密码
@@ -870,7 +870,7 @@
             }
         ' >> "$TEMP_CONFIG"
 
-        ${nixpkgs-default.jq}/bin/jq . "$TEMP_CONFIG" > "$TEMP_CONFIG_JQ"
+        ${pkgs.jq}/bin/jq . "$TEMP_CONFIG" > "$TEMP_CONFIG_JQ"
 
         # 原子性替换配置文件
         cp "$TEMP_CONFIG_JQ" "$CONFIG_FILE$(date "+%Y%m%d%H%M%S").bak"

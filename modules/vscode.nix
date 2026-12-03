@@ -1,11 +1,11 @@
-{ nixpkgs-unstable, ... }:
+{ pkgs, ... }:
 let
-  vscode-hidpi = nixpkgs-unstable.symlinkJoin {
+  vscode-hidpi = pkgs.unstable.symlinkJoin {
     name = "vscode";
     paths = [
-      nixpkgs-unstable.vscode
+      pkgs.unstable.vscode
     ];
-    buildInputs = [ nixpkgs-unstable.makeWrapper ];
+    buildInputs = [ pkgs.unstable.makeWrapper ];
     postBuild = ''
       wrapProgram $out/bin/code \
         --add-flags "--force-device-scale-factor=1.75"
@@ -14,7 +14,7 @@ let
   };
 in
 {
-  environment.systemPackages = with nixpkgs-unstable; [
+  environment.systemPackages = with pkgs.unstable; [
     vscode-hidpi
   ];
 }

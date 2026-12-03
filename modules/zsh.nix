@@ -1,7 +1,7 @@
-{ nixpkgs-default, ... }:
+{ pkgs, ... }:
 {
-  users.defaultUserShell = nixpkgs-default.zsh;
-  environment.systemPackages = with nixpkgs-default; [
+  users.defaultUserShell = pkgs.zsh;
+  environment.systemPackages = with pkgs; [
     lsd
     atuin
     starship

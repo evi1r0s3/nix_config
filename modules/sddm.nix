@@ -1,6 +1,6 @@
-{ nixpkgs-default, ... }:
+{ pkgs, ... }:
 {
-  environment.systemPackages = with nixpkgs-default; [
+  environment.systemPackages = with pkgs; [
     rose-pine-hyprcursor
     (sddm-astronaut.override {
       embeddedTheme = "hyptland_kath";
@@ -18,7 +18,7 @@
     wayland.enable = true;
     theme = "sddm-astronaut-theme";
     settings.Theme.CursorTheme = "rose-pine-hyprcursor";
-    extraPackages = with nixpkgs-default; [
+    extraPackages = with pkgs; [
       (sddm-astronaut.override {
         embeddedTheme = "hyptland_kath";
         themeConfig = {

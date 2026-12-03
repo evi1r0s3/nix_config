@@ -1,45 +1,45 @@
-{ nixpkgs-unstable, nixpkgs-stable, lib, user-name, ... }:
+{ pkgs, lib, user-name, ... }:
 let
-  ashell-fix = nixpkgs-unstable.ashell.overrideAttrs (old: {
-    buildInputs = old.buildInputs ++ [ nixpkgs-unstable.aws-lc ];
+  ashell-fix = pkgs.unstable.ashell.overrideAttrs (old: {
+    buildInputs = old.buildInputs ++ [ pkgs.unstable.aws-lc ];
   });
 in
 {
   environment.systemPackages = [
     ashell-fix
     #
-    nixpkgs-unstable.hyprpaper
-    nixpkgs-unstable.hyprcursor
+    pkgs.unstable.hyprpaper
+    pkgs.unstable.hyprcursor
     #xorg.xrdb
-    nixpkgs-unstable.xrdb
-    nixpkgs-unstable.xdg-desktop-portal-hyprland
+    pkgs.unstable.xrdb
+    pkgs.unstable.xdg-desktop-portal-hyprland
     #hyprland-qtutils
-    nixpkgs-unstable.kdePackages.kwallet
-    nixpkgs-unstable.kdePackages.polkit-kde-agent-1
-    nixpkgs-unstable.rose-pine-hyprcursor
-    nixpkgs-unstable.wev
-    nixpkgs-unstable.wl-clipboard
-    nixpkgs-unstable.cliphist
-    nixpkgs-unstable.tofi
-    nixpkgs-unstable.grim
-    nixpkgs-unstable.swappy
-    nixpkgs-unstable.wf-recorder
-    nixpkgs-unstable.slurp
-    nixpkgs-unstable.networkmanagerapplet
-    nixpkgs-unstable.playerctl
-    nixpkgs-unstable.cmatrix
+    pkgs.unstable.kdePackages.kwallet
+    pkgs.unstable.kdePackages.polkit-kde-agent-1
+    pkgs.unstable.rose-pine-hyprcursor
+    pkgs.unstable.wev
+    pkgs.unstable.wl-clipboard
+    pkgs.unstable.cliphist
+    pkgs.unstable.tofi
+    pkgs.unstable.grim
+    pkgs.unstable.swappy
+    pkgs.unstable.wf-recorder
+    pkgs.unstable.slurp
+    pkgs.unstable.networkmanagerapplet
+    pkgs.unstable.playerctl
+    pkgs.unstable.cmatrix
     # for nvidia
-    nixpkgs-unstable.egl-wayland
-    nixpkgs-unstable.mako
-    nixpkgs-unstable.libnotify
-    nixpkgs-unstable.easyeffects
+    pkgs.unstable.egl-wayland
+    pkgs.unstable.mako
+    pkgs.unstable.libnotify
+    pkgs.unstable.easyeffects
     #waybar
     # for eww
     #eww
     #pamixer
-    nixpkgs-unstable.brightnessctl
-    nixpkgs-unstable.bluetui
-    nixpkgs-unstable.lm_sensors
+    pkgs.unstable.brightnessctl
+    pkgs.unstable.bluetui
+    pkgs.unstable.lm_sensors
   ];
   # bar
   services.upower.enable = true;
@@ -48,7 +48,7 @@ in
     enable = true;
     xwayland.enable = true;
     withUWSM = true; # recommended for most users
-    package = nixpkgs-unstable.hyprland;
+    package = pkgs.unstable.hyprland;
   };
   # for x11 app supp
   services.xserver = {
@@ -79,7 +79,7 @@ in
     serviceConfig = {
       ExecStart = lib.mkForce [
         ""
-        "${nixpkgs-unstable.util-linux}/bin/agetty --autologin ${user-name} --noclear --keep-baud tty1 115200,38400,9600 $TERM"
+        "${pkgs.unstable.util-linux}/bin/agetty --autologin ${user-name} --noclear --keep-baud tty1 115200,38400,9600 $TERM"
       ];
     };
   };
@@ -109,7 +109,7 @@ in
       after = [ "graphical-session.target" ];
       serviceConfig = {
         Type = "simple";
-        ExecStart = "${nixpkgs-unstable.polkit_gnome}/libexec/polkit-gnome-authentication-agent-1";
+        ExecStart = "${pkgs.unstable.polkit_gnome}/libexec/polkit-gnome-authentication-agent-1";
         Restart = "on-failure";
         RestartSec = 1;
         TimeoutStopSec = 10;

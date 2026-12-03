@@ -1,8 +1,8 @@
-{ nixpkgs-default, user-name, ... }:
+{ pkgs, user-name, ... }:
 {
   programs.wireshark = {
     enable = true;
-    package = nixpkgs-default.wireshark;
+    package = pkgs.wireshark;
   };
   users.users.${user-name}.extraGroups = [ "wireshark" ];
 }

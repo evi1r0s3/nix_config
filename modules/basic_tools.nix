@@ -1,6 +1,6 @@
-{ nixpkgs-default, ... }:
+{ pkgs, ... }:
 {
-    environment.systemPackages = with nixpkgs-default; [
+    environment.systemPackages = with pkgs; [
         wget
         #cpufrequtils
         git

@@ -1,7 +1,7 @@
-{ nixpkgs-default, ... }:
+{ pkgs, ... }:
 
 {
-  environment.systemPackages = with nixpkgs-default; [
+  environment.systemPackages = with pkgs; [
     nmap
     rustscan
     socat
@@ -19,23 +19,12 @@
     tcpdump
     kismet
     binwalk
-    socat
     can-utils
     cve-bin-tool
-    inetutils #telnent
-    netcat #nc
+    inetutils #telnet
     ghidra-bin
     thc-hydra
     seclists
     android-tools
   ];
-  nixpkgs.config.permittedInsecurePackages = [
-    "segger-jlink-qt4-796s"
-  ];
-  networking.firewall = {
-    allowedTCPPorts = [
-      1337
-      4444
-    ];
-  };
 }

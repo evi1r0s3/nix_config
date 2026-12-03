@@ -1,8 +1,8 @@
-{ nixpkgs-default, config, ... }:
+{ pkgs, config, ... }:
 
 {
   # Linux Kernel
-  #boot.kernelPackages = nixpkgs-default.linuxKernel.packages.linux_zen;
+  #boot.kernelPackages = pkgs.linuxKernel.packages.linux_zen;
 #  boot.kernelParams = [ 
 #    "quiet"
 #    "fbcon=nodefer"
@@ -30,9 +30,9 @@
 #              '';
 #  } ];
 
-#  systemd.package = nixpkgs-default.systemd.override { withSelinux = true; };
+#  systemd.package = pkgs.systemd.override { withSelinux = true; };
 
-  #environment.systemPackages = with nixpkgs-default; [
+  #environment.systemPackages = with pkgs; [
   #  # policycoreutils
   #  linuxPackages.rtl8821au
   #];

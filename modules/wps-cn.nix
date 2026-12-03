@@ -1,9 +1,9 @@
-{ nixpkgs-default, ... }:
+{ pkgs, ... }:
   let
-    wpsoffice-cn-hidpi = nixpkgs-default.symlinkJoin {
+    wpsoffice-cn-hidpi = pkgs.symlinkJoin {
       name = "wps-office-cn";
-      paths = [ nixpkgs-default.wpsoffice-cn ];
-      buildInputs = [ nixpkgs-default.makeWrapper ];
+      paths = [ pkgs.wpsoffice-cn ];
+      buildInputs = [ pkgs.makeWrapper ];
       postBuild = ''
         for bin in $(ls $out/bin); do
           wrapProgram $out/bin/$bin \

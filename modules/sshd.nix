@@ -1,9 +1,9 @@
-{ ... }:
+{ user-name, ... }:
 {
   services.openssh = {
     enable = true;
     settings = {
-      AllowUsers = [ "evi1_f4iry" ];
+      AllowUsers = [ user-name ];
       PermitRootLogin = "no";
       PasswordAuthentication = true;
     };

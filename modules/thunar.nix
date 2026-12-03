@@ -1,9 +1,9 @@
-{ nixpkgs-default, lib, ... }:
+{ pkgs, lib, ... }:
 {
   programs.thunar = {
     enable = true;
     # 插件
-    plugins = with nixpkgs-default; [
+    plugins = with pkgs; [
       # TODO：archive 功能暂时还有问题
       #xfce.thunar-archive-plugin
       #xfce.thunar-volman
@@ -13,7 +13,7 @@
       thunar-media-tags-plugin
     ];
   };
-  environment.systemPackages = with nixpkgs-default; [
+  environment.systemPackages = with pkgs; [
     kdePackages.ark
     ffmpegthumbnailer
     libgsf
@@ -24,7 +24,7 @@
   # thunar的额外功能，挂载和图片预览
   services.gvfs = {
     enable = true;
-    package = lib.mkForce nixpkgs-default.gnome.gvfs;
+    package = lib.mkForce pkgs.gnome.gvfs;
   };
   services.tumbler.enable = true;
   services.davfs2.enable = true;

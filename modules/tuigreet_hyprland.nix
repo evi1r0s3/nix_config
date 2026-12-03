@@ -1,5 +1,5 @@
-{ nixpkgs-default, lib, ... }: let
-  tuigreet = "${nixpkgs-default.tuigreet}/bin/tuigreet";
+{ pkgs, lib, ... }: let
+  tuigreet = "${pkgs.tuigreet}/bin/tuigreet";
   tuigreetOptions = [
     "--remember"
     "--time"

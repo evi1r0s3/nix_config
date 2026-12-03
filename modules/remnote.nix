@@ -1,11 +1,11 @@
-{ nixpkgs-unstable, ... }:
+{ pkgs, ... }:
 let
-  remnote-hidpi = nixpkgs-unstable.symlinkJoin {
+  remnote-hidpi = pkgs.unstable.symlinkJoin {
     name = "remnote";
     paths = [
-      nixpkgs-unstable.remnote
+      pkgs.unstable.remnote
     ];
-    buildInputs = [ nixpkgs-unstable.makeWrapper ];
+    buildInputs = [ pkgs.unstable.makeWrapper ];
     postBuild = ''
       wrapProgram $out/bin/remnote \
         --add-flags "--force-device-scale-factor=1.75"
@@ -14,7 +14,7 @@ let
   };
 in
 {
-  environment.systemPackages = with nixpkgs-unstable; [
+  environment.systemPackages = with pkgs.unstable; [
     remnote-hidpi
   ];
 }

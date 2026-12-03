@@ -1,6 +1,6 @@
-{ nixpkgs-default, ... } :
+{ pkgs, ... } :
 {
-  programs.helix = with nixpkgs-default; {
+  programs.helix = with pkgs; {
     enable = true;
         defaultEditor = true;
     extraPackages = [

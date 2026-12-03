@@ -1,11 +1,11 @@
-{ nixpkgs-default, ... }:
+{ pkgs, ... }:
 let
-  wechat-hidpi = nixpkgs-default.symlinkJoin {
+  wechat-hidpi = pkgs.symlinkJoin {
     name = "wechat";
     paths = [
-      nixpkgs-default.wechat # need to build glibc
+      pkgs.wechat # need to build glibc
     ];
-    buildInputs = [ nixpkgs-default.makeWrapper ];
+    buildInputs = [ pkgs.makeWrapper ];
     postBuild = ''
       #rm "$out/bin/wechat"
       wrapProgram $out/bin/wechat \
@@ -32,20 +32,20 @@ in
 #        --unset QT_QPA_PLATFORM \
 #        --set XMODIFIERS "@im=fcitx"
 # let
-#   wechatLauncher = nixpkgs-default.writeShellScript "wechat-ime-launcher" ''
+#   wechatLauncher = pkgs.writeShellScript "wechat-ime-launcher" ''
 #     export QT_QPA_PLATFORM=xcb
 #     export QT_IM_MODULE=ibus
 #     export IBUS_USE_PORTAL=1
-#     exec ${nixpkgs-default.wechat}/bin/wechat "$@"
+#     exec ${pkgs.wechat}/bin/wechat "$@"
 #   '';
-#   wechat = nixpkgs-default.symlinkJoin {
+#   wechat = pkgs.symlinkJoin {
 #     name = "wechat-with-fcitx-ibus";
-#     paths = [ nixpkgs-default.wechat ];
+#     paths = [ pkgs.wechat ];
 #     postBuild = ''
 #       rm "$out/bin/wechat"
 #       cp ${wechatLauncher} "$out/bin/wechat"
 #       rm "$out/share/applications/wechat.desktop"
-#       substitute ${nixpkgs-default.wechat}/share/applications/wechat.desktop \
+#       substitute ${pkgs.wechat}/share/applications/wechat.desktop \
 #         "$out/share/applications/wechat.desktop" \
 #         --replace-fail "Exec=wechat " "Exec=$out/bin/wechat "
 #     '';

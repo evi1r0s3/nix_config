@@ -1,4 +1,4 @@
-{ lib, version, config, nixpkgs-default,... }:
+{ pkgs, lib, version, config, ... }:
 {
     imports = [
         ../gtk-qt
@@ -19,12 +19,12 @@
         username = "evi1_f4iry";
         homeDirectory = lib.mkForce "/home/evi1_f4iry";
         stateVersion = "${version}";
-#        packages = with nixpkgs-default; [
+#        packages = with pkgs; [
 #            wechat
-#            (nixpkgs-default.symlinkJoin {
+#            (pkgs.symlinkJoin {
 #                name = "wechat";
-#                paths = [ nixpkgs-default.wechat ];
-#                nativeBuildInputs = [ nixpkgs-default.makeWrapper ];
+#                paths = [ pkgs.wechat ];
+#                nativeBuildInputs = [ pkgs.makeWrapper ];
 #                postBuild = ''
 #                   wrapProgram $out/bin/wechat \
 #                     --set QT_QPA_PLATFORM xcb \
@@ -69,7 +69,7 @@
     };
 #    xdg.desktopEntries.wechat = {
 #      name = "wechat";
-#      exec = "${nixpkgs-default.coreutils}/bin/env GTK_IM_MODULE=fcitx ${nixpkgs-default.wechat}/bin/wechat %U";
+#      exec = "${pkgs.coreutils}/bin/env GTK_IM_MODULE=fcitx ${pkgs.wechat}/bin/wechat %U";
 #      icon = "wechat";
 #      terminal = false;
 #      categories = [ "Utility" ];

@@ -1,22 +1,22 @@
-{ nixpkgs-default, ... }:
+{ pkgs, ... }:
 let
-  dolphin-overlay = nixpkgs-default.symlinkJoin {
+  dolphin-overlay = pkgs.symlinkJoin {
     name = "dolphin";
     paths = [
-      nixpkgs-default.kdePackages.dolphin
+      pkgs.kdePackages.dolphin
     ];
-    buildInputs = [ nixpkgs-default.makeWrapper ];
+    buildInputs = [ pkgs.makeWrapper ];
     postBuild = ''
       wrapProgram $out/bin/dolphin \
         --set QT_STYLE_OVERRIDE kvantum \
         --set QT_QPA_PLATFORMTHEME qt6ct \
-        --set XDG_CONFIG_DIRS "${nixpkgs-default.libsForQt5.kservice}/etc/xdg:$XDG_CONFIG_DIRS" \
-        --run "${nixpkgs-default.kdePackages.kservice}/bin/kbuildsycoca6 --noincremental ${nixpkgs-default.libsForQt5.kservice}/etc/xdg/menus/applications.menu"
+        --set XDG_CONFIG_DIRS "${pkgs.libsForQt5.kservice}/etc/xdg:$XDG_CONFIG_DIRS" \
+        --run "${pkgs.kdePackages.kservice}/bin/kbuildsycoca6 --noincremental ${pkgs.libsForQt5.kservice}/etc/xdg/menus/applications.menu"
     '';
   };
 in
 {
-  environment.systemPackages = with nixpkgs-default; [
+  environment.systemPackages = with pkgs; [
     kdePackages.konsole
     dolphin-overlay
     kdePackages.kservice
@@ -39,6 +39,6 @@ in
   #programs.dconf.enable = true;
   #environment.etc."/xdg/menus/applications.menu".text =
   #  builtins.readFile
-  #  "${nixpkgs-default.kdePackages.plasma-workspace}/etc/xdg/menus/plasma-applications.menu"; # Specifically for the nix-daemon (if relevant) // this actually fixed the dolphine mime app issue
+  #  "${pkgs.kdePackages.plasma-workspace}/etc/xdg/menus/plasma-applications.menu"; # Specifically for the nix-daemon (if relevant) // this actually fixed the dolphine mime app issue
 
 }

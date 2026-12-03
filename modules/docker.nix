@@ -1,12 +1,9 @@
-{ nixpkgs-default, user-name, ... }:
+{ pkgs, user-name, ... }:
 {
   virtualisation.docker.enable = true;
   users.users.${user-name}.extraGroups = [ "docker" ];
   environment.systemPackages = [
-    nixpkgs-default.docker-compose
-  ];
-  nixpkgs.config.permittedInsecurePackages = [
-    "docker-28.5.2"
+    pkgs.docker-compose
   ];
   #virtualisation.docker.daemon.settings = {
   #  registry-mirrors = [

@@ -1,6 +1,6 @@
-{ nixpkgs-default, ... }:
+{ pkgs, ... }:
 {
-  environment.systemPackages = with nixpkgs-default; [
+  environment.systemPackages = with pkgs; [
     nextcloud-client
   ];
   # 开启vfs功能也就是虚拟文件功能才能释放本地存储空间

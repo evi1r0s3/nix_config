@@ -1,11 +1,11 @@
-{ nixpkgs-unstable, ... }:
+{ pkgs, ... }:
 let
-  cursor-hidpi = nixpkgs-unstable.symlinkJoin {
+  cursor-hidpi = pkgs.unstable.symlinkJoin {
     name = "code-cursor";
     paths = [
-      nixpkgs-unstable.code-cursor
+      pkgs.unstable.code-cursor
     ];
-    buildInputs = [ nixpkgs-unstable.makeWrapper ];
+    buildInputs = [ pkgs.unstable.makeWrapper ];
     postBuild = ''
       wrapProgram $out/bin/cursor \
         --add-flags "--force-device-scale-factor=1.75"
@@ -16,6 +16,6 @@ in
 {
   environment.systemPackages = [
     cursor-hidpi
-    nixpkgs-unstable.cursor-cli
+    pkgs.unstable.cursor-cli
   ];
 }

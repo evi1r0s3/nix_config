@@ -1,11 +1,11 @@
-{ nixpkgs-unstable, ... }:
+{ pkgs, ... }:
 #let
-#  obsidian-hidpi = nixpkgs-unstable.symlinkJoin {
+#  obsidian-hidpi = pkgs.unstable.symlinkJoin {
 #    name = "obsidian";
 #    paths = [
-#      nixpkgs-unstable.obsidian # need to build glibc
+#      pkgs.unstable.obsidian # need to build glibc
 #    ];
-#    buildInputs = [ nixpkgs-unstable.makeWrapper ];
+#    buildInputs = [ pkgs.unstable.makeWrapper ];
 #    postBuild = ''
 #      wrapProgram $out/bin/obsidian \
 #        --add-flags "--force-device-scale-factor=1.75"
@@ -14,7 +14,7 @@
 #  };
 #in
 {
-  environment.systemPackages = with nixpkgs-unstable; [
+  environment.systemPackages = with pkgs.unstable; [
     #obsidian-hidpi
     obsidian
     # 用于导出类的插件

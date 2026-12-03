@@ -1,11 +1,11 @@
-{ nixpkgs-default , ... }:
+{ pkgs, ... }:
 {
   gtk = {
     enable = true;
     theme.name = "Dracula";
-    theme.package = nixpkgs-default.dracula-theme;
+    theme.package = pkgs.dracula-theme;
     iconTheme.name = "Papirus-Dark";
-    iconTheme.package = nixpkgs-default.papirus-icon-theme;
+    iconTheme.package = pkgs.papirus-icon-theme;
     gtk3.extraConfig = {
       "gtk-application-prefer-dark-theme" = "1";
     };
@@ -27,10 +27,10 @@
   };
 
   home.packages = [
-    nixpkgs-default.dracula-theme
-    nixpkgs-default.kdePackages.qtstyleplugin-kvantum
-    nixpkgs-default.kdePackages.qqc2-desktop-style  # Required for KDE Connect and QML apps
-    nixpkgs-default.kdePackages.breeze  # Provides Breeze Dark color scheme
+    pkgs.dracula-theme
+    pkgs.kdePackages.qtstyleplugin-kvantum
+    pkgs.kdePackages.qqc2-desktop-style  # Required for KDE Connect and QML apps
+    pkgs.kdePackages.breeze  # Provides Breeze Dark color scheme
   ];
   
   xdg.configFile = {
@@ -38,6 +38,6 @@
       [General]
       theme=Dracula
     '';
-    "Kvantum/Dracula".source = "${nixpkgs-default.dracula-theme}/share/Kvantum/Dracula";
+    "Kvantum/Dracula".source = "${pkgs.dracula-theme}/share/Kvantum/Dracula";
   };
 }

@@ -1,19 +1,19 @@
-{ nixpkgs-default, ... }:
+{ pkgs, ... }:
 {
   fonts = {
     packages = [
       ###
       # 25.05
       # vista-fonts-chs
-      nixpkgs-default.nerd-fonts.intone-mono
-      nixpkgs-default.nerd-fonts.jetbrains-mono
-      nixpkgs-default.nerd-fonts.comic-shanns-mono
-      # nixpkgs-default.vistafonts-chs
-      nixpkgs-default.ubuntu-sans-mono
-      nixpkgs-default.noto-fonts-cjk-sans
-      nixpkgs-default.unifont
-      nixpkgs-default.maple-mono.NF-CN
-      nixpkgs-default.sarasa-gothic
+      pkgs.nerd-fonts.intone-mono
+      pkgs.nerd-fonts.jetbrains-mono
+      pkgs.nerd-fonts.comic-shanns-mono
+      # pkgs.vistafonts-chs
+      pkgs.ubuntu-sans-mono
+      pkgs.noto-fonts-cjk-sans
+      pkgs.unifont
+      pkgs.maple-mono.NF-CN
+      pkgs.sarasa-gothic
       # emojione #
       # wps fonts #
       #pkgs-nur.repos.rewine.ttf-wps-fonts

@@ -1,13 +1,13 @@
-{ nixpkgs-default, ... }:
+{ pkgs, ... }:
 {
   services.flatpak.enable = true;
-  xdg.portal.extraPortals = [ nixpkgs-default.xdg-desktop-portal-gtk ];
+  xdg.portal.extraPortals = [ pkgs.xdg-desktop-portal-gtk ];
   
   xdg.portal.config.common.default = "gtk";
   #systemd.services.flatpak-hidpi = {
   #  wantedBy = [ "multi-user.target" ];
   #  after = ["network.target"];
-  #  path = [ nixpkgs-default.flatpak ];
+  #  path = [ pkgs.flatpak ];
   #  script = ''
   #    flatpak override --user --env=QT_SCREEN_SCALE_FACTORS=1.5 --env=XCURSOR_SIZE=24 --filesystem=xdg-download:rw com.tencent.wemeet
   #    flatpak override --user --env=QT_SCREEN_SCALE_FACTORS=2 --env=XCURSOR_SIZE=24 --filesystem=xdg-download:rw com.tencent.WeChat

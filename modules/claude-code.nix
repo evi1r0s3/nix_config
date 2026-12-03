@@ -1,6 +1,6 @@
-{ nixpkgs-unstable, ... }:
+{ pkgs, ... }:
 {
-  environment.systemPackages = with nixpkgs-unstable; [
+  environment.systemPackages = with pkgs.unstable; [
     claude-code
   ];
 }

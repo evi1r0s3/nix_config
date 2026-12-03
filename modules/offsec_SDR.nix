@@ -1,10 +1,10 @@
-{ nixpkgs-default, user-name,nur-pkgs, ... }:
+{ pkgs, user-name, nur-pkgs, ... }:
 {
-  environment.systemPackages = with nixpkgs-default; [
-    (nixpkgs-default.urh.override { USRPSupport = true; })
-    nixpkgs-default.hackrf
-    nixpkgs-default.uhd
-    nixpkgs-default.gnuradio
+  environment.systemPackages = with pkgs; [
+    (pkgs.urh.override { USRPSupport = true; })
+    pkgs.hackrf
+    pkgs.uhd
+    pkgs.gnuradio
     nur-pkgs.repos.sikmir.gps-sdr-sim
   ];
 
