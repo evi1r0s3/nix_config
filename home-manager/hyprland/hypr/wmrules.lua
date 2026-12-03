@@ -16,7 +16,7 @@ hl.window_rule({ match = { title = "^(打开)$"}, center = true })
 -- magic workspace
 hl.window_rule({ match = { workspace = "special:magic"}, float = true, size = {"(monitor_w*0.65)", "(monitor_h*0.35)"}, center = true })
 -- wechat
-hl.window_rule({ match = { title = "^(微信)$"}, float = true, center = true, size = {"(monitor_w*0.55)", "(monitor_h*0.75)"}, no_blur = true, no_shadow = true })
+-- hl.window_rule({ match = { title = "^(微信)$"}, float = true, center = true, size = {"(monitor_w*0.55)", "(monitor_h*0.75)"}, no_blur = true, no_shadow = true })
 -- wemeet
 hl.window_rule({ match = { class = "wemeetapp", title = "wemeetapp" }, no_blur = true, no_shadow = true })
 

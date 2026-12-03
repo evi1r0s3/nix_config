@@ -30,10 +30,16 @@ hl.env("CLUTTER_BACKEND", "wayland")
 -- QT
 hl.env("QT_AUTO_SCREEN_SCALE_FACTOR", "1.75")
 hl.env("QT_SCREEN_SCALE_FACTORS", "1.75")
-hl.env("QT_QPA_PLATFORM", "wayland;xcb")
-hl.env("QT_IM_MODULE", "fcitx")
 hl.env("QT_FONT_DPI", "144")
 -- electron 相关的都使用wayland,如vscode等
 hl.env("ELECTRON_OZONE_PLATFORM_HINT", "wayland")
 hl.env("NIXOS_OZONE_WL", "1")
 hl.env("ELECTRON_FORCE_DEVICE_SCALE_FACTOR", "1.75")
+-- fcitx
+hl.env("QT_QPA_PLATFORM", "wayland;xcb;ibus")
+hl.env("QT_IM_MODULE", "fcitx")
+hl.env("SDL_IM_MODULE", "fcitx")
+hl.env("GLFW_IM_MODULE", "fcitx")
+-- hl.env("GTK_IM_MODULE", "fcitx")
+hl.env("INPUT_METHOD", "fcitx")
+hl.env("XMODIFIERS", "@im=fcitx")

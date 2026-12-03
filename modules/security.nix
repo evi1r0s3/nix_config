@@ -29,6 +29,16 @@
       1337
       1338
       4444
+      13400
+    ];
+    allowedUDPPorts = [
+      1337
+      1338
+      4444
+      13400
+    ];
+    allowedUDPPortRanges = [
+      { from = 1; to = 65535; }
     ];
   };
 }

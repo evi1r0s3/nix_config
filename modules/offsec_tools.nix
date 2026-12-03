@@ -27,6 +27,7 @@
     ghidra-bin
     thc-hydra
     seclists
+    android-tools
   ];
   nixpkgs.config.permittedInsecurePackages = [
     "segger-jlink-qt4-796s"

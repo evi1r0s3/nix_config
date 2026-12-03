@@ -6,10 +6,10 @@
       "singbox/hy2/server_port" = { };
       "singbox/hy2/password" = { };
       "singbox/hy2/server_name" = { };
-      "singbox/vless/server" = { };
-      "singbox/vless/uuid" = { };
-      "singbox/vless/server_name" = { };
-      "singbox/vless/path" = { };
+      "singbox/bwg_hy2/server" = { };
+      "singbox/bwg_hy2/server_port" = { };
+      "singbox/bwg_hy2/password" = { };
+      "singbox/bwg_hy2/server_name" = { };
     };
 
     sops.templates."suburl_unburn".content =
@@ -32,88 +32,134 @@
                 }
             },
             {
-                "tag": "my_vless_reality",
-                "type": "vless",
-                "server": "${config.sops.placeholder."singbox/vless/server"}",
-                "server_port": 443,
-                "uuid": "${config.sops.placeholder."singbox/vless/uuid"}",
+                "tag": "my_bwg_hy2",
+                "type": "hysteria2",
+                "server": "${config.sops.placeholder."singbox/bwg_hy2/server"}",
+                "server_port": ${config.sops.placeholder."singbox/bwg_hy2/server_port"},
+                "up_mbps": 20,
+                "down_mbps": 50,
+                "password": "${config.sops.placeholder."singbox/bwg_hy2/password"}",
                 "tls": {
                     "enabled": true,
-                    "server_name": "${config.sops.placeholder."singbox/vless/server_name"}",
-                    "utls": {
-                        "enabled": true,
-                        "fingerprint": "chrome"
-                    }
-                },
-                "transport": {
-                    "type": "ws",
-                    "path": "${config.sops.placeholder."singbox/vless/path"}"
-            }
-        '';
+                    "server_name": "${config.sops.placeholder."singbox/bwg_hy2/server_name"}",
+                    "insecure": true
+                }
+            '';
     
     # Install sing-box package
     environment.systemPackages = [ nixpkgs-unstable.sing-box ];
+    
+    # Create systemd system service for sing-box (requires root for TUN interface)
+    systemd.services.singbox = {
+      description = "Sing-box Proxy Service";
+      wantedBy = ["multi-user.target"];
+      # 确保配置文件存在后再启动
 
-    # 订阅链接更新服务，把标准订阅链接和非标准放在一起，通过注释和取消注释来选择使用哪一个，避免同时更新。
-    # 因为有的订阅是阅后即焚不支持重复刷新，而有的链接又必须定时更新
-    # Systemd service to download sing-box configuration from subscription URL
-    # 独立的配置下载服务，与 sing-box 主服务解耦
-    systemd.services.singbox-unburn-sub-update = {
-      description = "Update Sing-box Subscription from Subscription URL";
-      after = ["network-online.target" "time-synced.target"];
+      after = ["network-online.target" "time-synced.target" "netbird.service"];
       requires = ["network-online.target"];
-      startLimitIntervalSec = 0;
-      # 使用 systemd 内置的重试机制，比自己写 shell 脚本更优雅
+
       serviceConfig = {
-        Type = "oneshot";
+        Type = "simple";
+        # Fixed configuration path - all machines use /etc/sing-box/config.json
+        ExecStart = "${nixpkgs-unstable.sing-box}/bin/sing-box run -c /etc/sing-box/config.json";
+        Restart = "always";
+        RestartSec = "5s";
+        # Security: Required capabilities for TUN interface
+        AmbientCapabilities = "CAP_NET_ADMIN CAP_NET_BIND_SERVICE";
+        CapabilityBoundingSet = "CAP_NET_ADMIN CAP_NET_BIND_SERVICE";
+
+        # Run as root (required for TUN interface creation)
         User = "root";
 
-        # 重试配置：失败后自动重试，使用指数退避
-        Restart = "on-failure";
-        RestartSec = "30"; # 初始重试间隔 30 秒
+        # Minimal security hardening
+        # Note: Cannot use ProtectHome or ProtectSystem=strict as they would
+        # prevent reading config from /etc or accessing /home
+        NoNewPrivileges = false; # Must be false for capabilities
+        PrivateTmp = true;
       };
-
-      script = ''
-        set -euo pipefail
-
-        # 标准订阅链接
-        SUB_URL_UNBURN="$(cat ${config.sops.templates."suburl_unburn".path})"
-
-
-        # Create config directory if it doesn't exist
-        mkdir -p /etc/sing-box
-
-        # 临时文件，下载成功后再替换正式配置
-        TEMP_SUBURLS="/etc/sing-box/suburls_unburn.tmp"
-        UNBURN_SUB="/etc/sing-box/unburn_sub.txt"
-
-        rm -f "$TEMP_SUBURLS"
-
-        echo "Downloading sing-box configuration from subscription URL..."
-
-        # Download configuration with retry and timeout
-        # -f: fail silently on HTTP errors
-        # -S: show error even with -s
-        # -L: follow redirects
-        # --retry 3: retry 3 times on transient errors
-        # --retry-delay 5: wait 5 seconds between retries
-        # --retry-max-time 60: max 60 seconds for all retries
-        # --connect-timeout 30: connection timeout 30 seconds
-        # --max-time 120: max total time 120 seconds
-        ${nixpkgs-default.curl}/bin/curl -fsSL \
-            --retry 3 \
-            --retry-delay 5 \
-            --retry-max-time 60 \
-            --connect-timeout 30 \
-            --max-time 120 \
-            "$SUB_URL_UNBURN" \
-            -o "$TEMP_SUBURLS"
-        ${nixpkgs-default.coreutils}/bin/base64 -d "$TEMP_SUBURLS" > "$UNBURN_SUB"
-        rm -f "$TEMP_SUBURLS"
-
-        echo "Sing-box subscription updated successfully"
-      '';
     };
+
+#    # sub
+#    # 订阅链接更新服务，把标准订阅链接和非标准放在一起，通过注释和取消注释来选择使用哪一个，避免同时更新。
+#    # 因为有的订阅是阅后即焚不支持重复刷新，而有的链接又必须定时更新
+#    # Systemd service to download sing-box configuration from subscription URL
+#    # 独立的配置下载服务，与 sing-box 主服务解耦
+#    systemd.services.singbox-unburn-sub-update = {
+#      description = "Update Sing-box Subscription from Subscription URL";
+#      after = ["network-online.target" "time-synced.target"];
+#      requires = ["network-online.target"];
+#      startLimitIntervalSec = 0;
+#      # 使用 systemd 内置的重试机制，比自己写 shell 脚本更优雅
+#      serviceConfig = {
+#        Type = "oneshot";
+#        User = "root";
+#
+#        # 重试配置：失败后自动重试，使用指数退避
+#        Restart = "on-failure";
+#        RestartSec = "30"; # 初始重试间隔 30 秒
+#      };
+#
+#      script = ''
+#        set -euo pipefail
+#
+#        # 标准订阅链接
+#        SUB_URL_UNBURN="$(cat ${config.sops.templates."suburl_unburn".path})"
+#
+#
+#        # Create config directory if it doesn't exist
+#        mkdir -p /etc/sing-box
+#
+#        # 临时文件，下载成功后再替换正式配置
+#        TEMP_SUBURLS="/etc/sing-box/suburls_unburn.tmp"
+#        UNBURN_SUB="/etc/sing-box/unburn_sub.txt"
+#
+#        rm -f "$TEMP_SUBURLS"
+#
+#        echo "Downloading sing-box configuration from subscription URL..."
+#
+#        # Download configuration with retry and timeout
+#        # -f: fail silently on HTTP errors
+#        # -S: show error even with -s
+#        # -L: follow redirects
+#        # --retry 3: retry 3 times on transient errors
+#        # --retry-delay 5: wait 5 seconds between retries
+#        # --retry-max-time 60: max 60 seconds for all retries
+#        # --connect-timeout 30: connection timeout 30 seconds
+#        # --max-time 120: max total time 120 seconds
+#        ${nixpkgs-default.curl}/bin/curl -fsSL \
+#            --retry 3 \
+#            --retry-delay 5 \
+#            --retry-max-time 60 \
+#            --connect-timeout 30 \
+#            --max-time 120 \
+#            "$SUB_URL_UNBURN" \
+#            -o "$TEMP_SUBURLS"
+#        ${nixpkgs-default.coreutils}/bin/base64 -d "$TEMP_SUBURLS" > "$UNBURN_SUB"
+#        rm -f "$TEMP_SUBURLS"
+#
+#        echo "Sing-box subscription updated successfully"
+#      '';
+#    };
+#    # timer for unburn sub update service
+#    systemd.timers.singbox-unburn-sub-update = {
+#        description = "Timer for Sing-box Configuration Update";
+#        wantedBy = ["timers.target"];
+#
+#        after = ["network-online.target" "time-synced.target" ];
+#        requires = ["network-online.target"];
+#        timerConfig = {
+#            # 系统启动后 2 分钟首次运行
+#            OnBootSec = "2min";
+#            # 之后每 12 小时运行一次
+#            OnUnitActiveSec = "12h";
+#            # 如果错过了运行时间，立即运行
+#            Persistent = true;
+#            # 添加随机延迟 0-30 分钟，避免所有机器同时请求
+#            RandomizedDelaySec = "30min";
+#        };
+#    };
+#
+    # service for burn
     systemd.services.singbox-burn-sub-update = {
       description = "Update Sing-box Subscription from Subscription URL";
       requires = ["network-online.target"];
@@ -463,16 +509,17 @@
             },
         ' >> "$TEMP_CONFIG"
         # 入站
+        # 为了渗透测试方便，还是使用mix-in而不是tun
+        # "tag": "tun-in",
+        # "type": "tun",
+        # "interface_name": "singbox-tun",
+        # "address": [
+        # "172.18.0.1/30",
+        # "fdfe:dcba:9876::1/126"
+        # ],
         echo '
             "inbounds": [
                 {
-                "tag": "tun-in",
-                "type": "tun",
-                "interface_name": "singbox-tun",
-                "address": [
-                    "172.18.0.1/30",
-                    "fdfe:dcba:9876::1/126"
-                ],
                 "stack": "mixed",
                 "route_address": [
                     "0.0.0.0/1",
@@ -515,7 +562,7 @@
                 "outbounds": [
                     "自动选择",
                     "my_hy2",
-                    "my_vless_reality",
+                    "my_bwg_hy2",
         ' >> "$TEMP_CONFIG"
 
         # 为出站选择器增加所有的出站tag
@@ -556,7 +603,7 @@
                 "interrupt_exist_connections": false,
                 "outbounds": [
                     "my_hy2",
-                    "my_vless_reality",
+                    "my_bwg_hy2",
         ' >> "$TEMP_CONFIG"
 
         cat "$TEMP_TAGS" >> "$TEMP_CONFIG"
@@ -840,52 +887,4 @@
     '';
     };
 
-    # Systemd timer to update sing-box configuration every 12 hours
-    systemd.timers.singbox-unburn-sub-update = {
-     description = "Timer for Sing-box Configuration Update";
-     wantedBy = ["timers.target"];
-
-    after = ["network-online.target" "time-synced.target" ];
-    requires = ["network-online.target"];
-    timerConfig = {
-      # 系统启动后 2 分钟首次运行
-      OnBootSec = "2min";
-      # 之后每 12 小时运行一次
-      OnUnitActiveSec = "12h";
-      # 如果错过了运行时间，立即运行
-      Persistent = true;
-      # 添加随机延迟 0-30 分钟，避免所有机器同时请求
-      RandomizedDelaySec = "30min";
-    };
-    };
-
-    # Create systemd system service for sing-box (requires root for TUN interface)
-    systemd.services.singbox = {
-      description = "Sing-box Proxy Service";
-      wantedBy = ["multi-user.target"];
-      # 确保配置文件存在后再启动
-
-      after = ["network-online.target" "time-synced.target" "netbird.service"];
-      requires = ["network-online.target"];
-
-      serviceConfig = {
-        Type = "simple";
-        # Fixed configuration path - all machines use /etc/sing-box/config.json
-        ExecStart = "${nixpkgs-unstable.sing-box}/bin/sing-box run -c /etc/sing-box/config.json";
-        Restart = "always";
-        RestartSec = "5s";
-        # Security: Required capabilities for TUN interface
-        AmbientCapabilities = "CAP_NET_ADMIN CAP_NET_BIND_SERVICE";
-        CapabilityBoundingSet = "CAP_NET_ADMIN CAP_NET_BIND_SERVICE";
-
-        # Run as root (required for TUN interface creation)
-        User = "root";
-
-        # Minimal security hardening
-        # Note: Cannot use ProtectHome or ProtectSystem=strict as they would
-        # prevent reading config from /etc or accessing /home
-        NoNewPrivileges = false; # Must be false for capabilities
-        PrivateTmp = true;
-      };
-    };
 }

@@ -1,39 +1,45 @@
-{ nixpkgs-unstable, lib, user-name, ... }:
+{ nixpkgs-unstable, nixpkgs-stable, lib, user-name, ... }:
+let
+  ashell-fix = nixpkgs-unstable.ashell.overrideAttrs (old: {
+    buildInputs = old.buildInputs ++ [ nixpkgs-unstable.aws-lc ];
+  });
+in
 {
-  environment.systemPackages = with nixpkgs-unstable; [
-    hyprpaper
-    hyprcursor
+  environment.systemPackages = [
+    ashell-fix
+    #
+    nixpkgs-unstable.hyprpaper
+    nixpkgs-unstable.hyprcursor
     #xorg.xrdb
-    xrdb
-    xdg-desktop-portal-hyprland
+    nixpkgs-unstable.xrdb
+    nixpkgs-unstable.xdg-desktop-portal-hyprland
     #hyprland-qtutils
-    kdePackages.kwallet
-    kdePackages.polkit-kde-agent-1
-    rose-pine-hyprcursor
-    wev
-    wl-clipboard
-    cliphist
-    tofi
-    grim
-    swappy
-    wf-recorder
-    slurp
-    networkmanagerapplet
-    playerctl
-    cmatrix
+    nixpkgs-unstable.kdePackages.kwallet
+    nixpkgs-unstable.kdePackages.polkit-kde-agent-1
+    nixpkgs-unstable.rose-pine-hyprcursor
+    nixpkgs-unstable.wev
+    nixpkgs-unstable.wl-clipboard
+    nixpkgs-unstable.cliphist
+    nixpkgs-unstable.tofi
+    nixpkgs-unstable.grim
+    nixpkgs-unstable.swappy
+    nixpkgs-unstable.wf-recorder
+    nixpkgs-unstable.slurp
+    nixpkgs-unstable.networkmanagerapplet
+    nixpkgs-unstable.playerctl
+    nixpkgs-unstable.cmatrix
     # for nvidia
-    egl-wayland
-    mako
-    libnotify
-    easyeffects
-    ashell
+    nixpkgs-unstable.egl-wayland
+    nixpkgs-unstable.mako
+    nixpkgs-unstable.libnotify
+    nixpkgs-unstable.easyeffects
     #waybar
     # for eww
     #eww
     #pamixer
-    brightnessctl
-    bluetui
-    lm_sensors
+    nixpkgs-unstable.brightnessctl
+    nixpkgs-unstable.bluetui
+    nixpkgs-unstable.lm_sensors
   ];
   # bar
   services.upower.enable = true;

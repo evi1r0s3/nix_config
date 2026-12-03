@@ -1,7 +1,11 @@
-{ nixpkgs-unstable, ... }:
+{ nixpkgs-unstable, config, ... }:
 {
+    sops.secrets = {
+      "netbird/peer_key" = { };
+    };
+    
     services.netbird = {
-        enable = true;
+      enable = true;
         package = nixpkgs-unstable.netbird;
     };
     systemd.services.netbird-autoconnect = {
@@ -29,7 +33,7 @@
       set -e
 
       # otherwise authenticate with netbird
-      ${netbird}/bin/netbird up -k "19423C02-3C5A-4286-8ED6-D264FE210EA2"
+      ${netbird}/bin/netbird up -k "${config.sops.placeholder."netbird/peer_key"}"
     '';
   };
 }

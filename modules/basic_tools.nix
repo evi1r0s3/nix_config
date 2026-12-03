@@ -28,7 +28,6 @@
         uv
         kitty
         zellij
-        #vscode
         firefox
         jq
         foot

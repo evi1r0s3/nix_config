@@ -29,6 +29,10 @@
             user-name = "evi1_f4iry";
             version = "26.05";
             arch-os = "x86_64-linux";
+            insecure-pkgs = [
+              "openssl-1.1.1w"
+              "openclaw-2026.10.5"  
+            ];
             #lib = inputs.nixpkgs-stable-tsinghua.lib;
             lib = inputs.nixpkgs-stable-org.lib;
             #nixpkgs-default = inputs.nixpkgs-stable-tsinghua;
@@ -36,7 +40,7 @@
             nixpkgs-stable = import inputs.nixpkgs-stable-org {
                 system = arch-os;
                 config.allowUnfree = true;
-                config.permittedInsecurePackages = [ "openssl-1.1.1w" ];
+                config.permittedInsecurePackages = insecure-pkgs;
                 config. problems.handlers = {
                      rtl88xxau-aircrack.broken = "warn"; # or "ignore"
                 };
@@ -45,7 +49,7 @@
             nixpkgs-unstable = import inputs.nixpkgs-unstable-org {
                 system = arch-os;
                 config.allowUnfree = true;
-                config.permittedInsecurePackages = [ "openssl-1.1.1w" ];
+                config.permittedInsecurePackages = insecure-pkgs;
             };
             nur-pkgs = import inputs.nur { pkgs = nixpkgs-unstable; nurpkgs = nixpkgs-unstable; };
             nixpkgs-default = nixpkgs-stable;
@@ -57,6 +61,7 @@
                     specialArgs = {
                         inherit nixpkgs-default;
                         inherit nixpkgs-unstable;
+                        inherit nixpkgs-stable;
                         inherit nur-pkgs;
                         inherit user-name;
                         inherit version;
@@ -74,6 +79,7 @@
                                 extraSpecialArgs = {
                                         inherit nixpkgs-default;
                                         inherit nixpkgs-unstable;
+                                        inherit nixpkgs-stable;
                                         inherit nur-pkgs;
                                         inherit user-name;
                                         inherit version;
@@ -124,6 +130,8 @@
                         ./modules/netbird.nix
                         ./modules/cloudflare-warp.nix
                         ./modules/telegram.nix
+                        ./modules/openclaw.nix
+                        ./modules/claude-code.nix
                         #./modules/nur_basic_tools.nix
                         ./modules/wps-cn.nix
                         ./modules/wechat.nix
@@ -131,6 +139,7 @@
                         ./modules/remnote.nix
                         ./modules/obsidian.nix
                         ./modules/vscode.nix
+                        ./modules/cursor.nix
                         #./modules/siyuan.nix
                         #./modules/nextcloud-client.nix
                         #./modules/seafile_drive.nix
