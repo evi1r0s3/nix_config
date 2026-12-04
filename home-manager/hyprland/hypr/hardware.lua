@@ -42,17 +42,14 @@ local function configure_external_monitor(mon)
   local mode = "preferred"
 
   if w < 1921 or h < 1081 then
-    -- 低于 1080p：尽量用最高分辨率，scale 固定 0.5
+    -- 1080p 外接屏用 0.5，逻辑桌面更大、内容更舒适。Cursor 走 XWayland，避开 Wayland 分数缩放。
     mode = "highres"
     scale = 0.5
   elseif w < 2561 then
-    -- 1080p ~ 2K 以下
     scale = 1
   elseif w < 3841 then
-    -- 2K ~ 4K
     scale = 1.5
   else
-    -- 4K 及以上
     scale = 2
   end
 

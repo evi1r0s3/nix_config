@@ -32,8 +32,6 @@ hl.bind("code:232", hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggl
 -- 其他功能按键，使用wev监控事件，可识别keycode
 -- FNF6:199,FF7: ,FF8:33,FF10:220,FF11:133,FF12:156,prtsc:107,asus_pad_switch:248,asus_pad_off:248
 -- 移动/缩放：必须带 { mouse = true }（等价于 hyprlang 的 bindm）
--- 若漏掉，会以普通 bind 注册（hyprctl 可见 mouse:false），按键按下/抬起状态
--- 处理不正确，表现为物理鼠标左右键失灵，直到多次 SUPER+左键“解卡”。
 -- 官方示例：share/hypr/hyprland.lua
 hl.bind(VAR.mainMod .. " + mouse:272", hl.dsp.window.drag(), { mouse = true })
 hl.bind(VAR.mainMod .. " + mouse:273", hl.dsp.window.resize(), { mouse = true })
