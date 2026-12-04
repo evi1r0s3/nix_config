@@ -1,4 +1,4 @@
-{ pkgs, lib, version, config, ... }:
+{ lib, version, config, ... }:
 {
     imports = [
         ../gtk-qt
@@ -19,22 +19,6 @@
         username = "evi1_f4iry";
         homeDirectory = lib.mkForce "/home/evi1_f4iry";
         stateVersion = "${version}";
-#        packages = with pkgs; [
-#            wechat
-#            (pkgs.symlinkJoin {
-#                name = "wechat";
-#                paths = [ pkgs.wechat ];
-#                nativeBuildInputs = [ pkgs.makeWrapper ];
-#                postBuild = ''
-#                   wrapProgram $out/bin/wechat \
-#                     --set QT_QPA_PLATFORM xcb \
-#                     --set QT_SCALE_FACTOR 1.25 \
-#                     --set QT_IM_MODULE fcitx \
-#                     --set GTK_IM_MODULE fcitx \
-#                     --set XMODIFIERS @im=fcitx 
-#                '';
-#            #})
-#        ];
     };
 
     sops = {
@@ -67,11 +51,4 @@
             { path = config.sops.templates."git-config".path; }
         ];
     };
-#    xdg.desktopEntries.wechat = {
-#      name = "wechat";
-#      exec = "${pkgs.coreutils}/bin/env GTK_IM_MODULE=fcitx ${pkgs.wechat}/bin/wechat %U";
-#      icon = "wechat";
-#      terminal = false;
-#      categories = [ "Utility" ];
-#    };
 }

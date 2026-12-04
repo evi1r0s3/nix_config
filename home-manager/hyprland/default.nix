@@ -1,8 +1,17 @@
+{ pkgs, ... }:
 {
   xresources.properties = {
-    "Xcursor.size" = 24;
+    "Xcursor.theme" = "BreezeX-RosePine-Linux";
+    "Xcursor.size" = 48;
     "Xft.dpi" = 144;
   };
+
+  # 薄包装：逻辑在 ~/.config/hypr/scripts/，改脚本不必每次重编内容
+  home.packages = [
+    (pkgs.writeShellScriptBin "hyprlock-cmatrix" ''
+      exec bash "$HOME/.config/hypr/scripts/lock-cmatrix.sh" "$@"
+    '')
+  ];
 
   home.file.".config/hypr" = {
     source = ./hypr;

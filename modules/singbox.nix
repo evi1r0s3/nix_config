@@ -1,4 +1,19 @@
 { pkgs, config, ... }:
+let
+  # ashell / CLI：启停、重启、经 Clash API 切换「使用节点」选择器
+  singboxCtl = pkgs.writeShellApplication {
+    name = "singbox-ctl";
+    runtimeInputs = with pkgs; [
+      coreutils
+      curl
+      jq
+      tofi
+      libnotify
+      systemd
+    ];
+    text = builtins.readFile ../home-manager/hyprland/ashell/scripts/singbox-ctl.sh;
+  };
+in
 {
     sops.secrets = {
       "singbox/sub/url_unburn" = { };
@@ -46,38 +61,42 @@
                 }
             '';
     
-    # Install sing-box package
-    environment.systemPackages = [ pkgs.unstable.sing-box ];
+    # Install sing-box package + ashell 控制菜单
+    environment.systemPackages = [
+      pkgs.unstable.sing-box
+      singboxCtl
+    ];
     
     # Create systemd system service for sing-box (requires root for TUN interface)
     systemd.services.singbox = {
       description = "Sing-box Proxy Service";
       wantedBy = ["multi-user.target"];
-      # 确保配置文件存在后再启动
-
       after = ["network-online.target" "time-synced.target" "netbird.service"];
-      requires = ["network-online.target"];
+      # 不要 Requires=network-online：switch 时该 target 可能未就绪，会拖垮激活
+      wants = ["network-online.target"];
+      # 配置由独立 updater 维护，重建系统时不要停/重启，避免失败导致 switch 退出码 4
+      restartIfChanged = false;
+      stopIfChanged = false;
 
       serviceConfig = {
         Type = "simple";
-        # Fixed configuration path - all machines use /etc/sing-box/config.json
         ExecStart = "${pkgs.unstable.sing-box}/bin/sing-box run -c /etc/sing-box/config.json";
         Restart = "always";
         RestartSec = "5s";
-        # Security: Required capabilities for TUN interface
-        AmbientCapabilities = "CAP_NET_ADMIN CAP_NET_BIND_SERVICE";
-        CapabilityBoundingSet = "CAP_NET_ADMIN CAP_NET_BIND_SERVICE";
-
-        # Run as root (required for TUN interface creation)
         User = "root";
-
-        # Minimal security hardening
-        # Note: Cannot use ProtectHome or ProtectSystem=strict as they would
-        # prevent reading config from /etc or accessing /home
-        NoNewPrivileges = false; # Must be false for capabilities
+        StateDirectory = "sing-box";
+        # 收紧 capabilities 后 root 没有 CAP_DAC_OVERRIDE，写不了属主为普通用户的 cache.db
+        AmbientCapabilities = "CAP_NET_ADMIN CAP_NET_BIND_SERVICE CAP_DAC_OVERRIDE";
+        CapabilityBoundingSet = "CAP_NET_ADMIN CAP_NET_BIND_SERVICE CAP_DAC_OVERRIDE";
+        NoNewPrivileges = false;
         PrivateTmp = true;
       };
     };
+
+    systemd.tmpfiles.rules = [
+      "d /var/lib/sing-box 0755 root root -"
+      "z /etc/sing-box/cache.db 0600 root root -"
+    ];
 
 #    # sub
 #    # 订阅链接更新服务，把标准订阅链接和非标准放在一起，通过注释和取消注释来选择使用哪一个，避免同时更新。
@@ -437,22 +456,14 @@
                 },
                 "cache_file": {
                 "enabled": true,
-                "path": "cache.db",
+                "path": "/var/lib/sing-box/cache.db",
                 "store_fakeip": false,
                 "rdrc_timeout": "1d"
                 }
             },
         ' >> "$TEMP_CONFIG"
 
-        # dns 控制 基于规则的
-        # 
-        #        {
-        #            "rule_set": [
-        #            "GeoSite-CN",
-        #            "GeoIP-CN"
-        #            ],
-        #            "server": "Local-DNS"
-        #        },
+        # dns：CN 域名走 Local-DNS；其余 A/AAAA 走 fakeip，最终 Remote-DNS（经节点）
         echo '
             "dns": {
                 "servers": [
@@ -496,6 +507,11 @@
                     "server": "fakeip"
                 },
                 {
+                    "action": "route",
+                    "rule_set": "GeoSite-CN",
+                    "server": "Local-DNS"
+                },
+                {
                     "query_type": [
                     "A",
                     "AAAA"
@@ -504,40 +520,62 @@
                     "rewrite_ttl": 1
                 }
                 ],
-                "final": "Remote-DNS",
-                "independent_cache": true
+                "final": "Remote-DNS"
             },
         ' >> "$TEMP_CONFIG"
-        # 入站
-        # 为了渗透测试方便，还是使用mix-in而不是tun
-        # "tag": "tun-in",
-        # "type": "tun",
-        # "interface_name": "singbox-tun",
-        # "address": [
-        # "172.18.0.1/30",
-        # "fdfe:dcba:9876::1/126"
-        # ],
+
+        # 内置 NTP：为 TLS 等协议提供时间
+        # https://sing-box.sagernet.org/configuration/ntp/
+        # 不设 detour：默认就是系统直连；detour 指向空 direct 出站会直接 FATAL
+        echo '
+            "ntp": {
+                "enabled": true,
+                "server": "time.apple.com",
+                "server_port": 123,
+                "interval": "30m"
+            },
+        ' >> "$TEMP_CONFIG"
+
+        # 1.14：remote rule-set 用 http_clients，替代 download_detour
+        # 注意：detour 不能指向 type=direct 的出站（会报 empty direct outbound）；
+        # 不设 detour = 系统网卡直连下载，效果等同以前的 download_detour: 直连
+        echo '
+            "http_clients": [
+                {
+                "tag": "rule-set-direct"
+                }
+            ],
+        ' >> "$TEMP_CONFIG"
+
+        # 入站：当前只用 mixed；TUN 整段保留注释，需要时取消注释并去掉下方唯一 mixed 前的问题即可
+        # {
+        #   "tag": "tun-in",
+        #   "type": "tun",
+        #   "interface_name": "singbox-tun",
+        #   "address": [
+        #     "172.18.0.1/30",
+        #     "fdfe:dcba:9876::1/126"
+        #   ],
+        #   "stack": "mixed",
+        #   "route_address": [
+        #     "0.0.0.0/1",
+        #     "128.0.0.0/1",
+        #     "::/1",
+        #     "8000::/1"
+        #   ],
+        #   "auto_route": true,
+        #   "auto_redirect": true,
+        #   "strict_route": true,
+        #   "platform": {
+        #     "http_proxy": {
+        #       "enabled": true,
+        #       "server": "127.0.0.1",
+        #       "server_port": 2080
+        #     }
+        #   }
+        # },
         echo '
             "inbounds": [
-                {
-                "stack": "mixed",
-                "route_address": [
-                    "0.0.0.0/1",
-                    "128.0.0.0/1",
-                    "::/1",
-                    "8000::/1"
-                ],
-                "auto_route": true,
-                "auto_redirect": true,
-                "strict_route": true,
-                "platform": {
-                    "http_proxy": {
-                    "enabled": true,
-                    "server": "127.0.0.1",
-                    "server_port": 2080
-                    }
-                }
-                },
                 {
                 "tag": "mixed-in",
                 "type": "mixed",
@@ -657,6 +695,7 @@
             "route": {
                 "auto_detect_interface": true,
                 "default_domain_resolver": "Local-DNS",
+                "default_http_client": "rule-set-direct",
                 "rules": [
                 {
                     "action": "sniff",
@@ -702,6 +741,18 @@
                 },
                 {
                     "action": "route",
+                    "domain": [
+                    "time.apple.com"
+                    ],
+                    "outbound": "直连"
+                },
+                {
+                    "action": "route",
+                    "port": 123,
+                    "outbound": "直连"
+                },
+                {
+                    "action": "route",
                     "ip_cidr": [
                     "100.120.0.0/16"
                     ],
@@ -709,20 +760,17 @@
                 },
                 {
                     "action": "route",
-                    "rule_set": [
-                    "GeoSite-CN",
-                    "GeoIP-CN"
-                    ],
+                    "rule_set": "GeoSite-CN",
+                    "outbound": "直连"
+                },
+                {
+                    "action": "route",
+                    "rule_set": "GeoIP-CN",
                     "outbound": "直连"
                 },
                 {
                     "action": "route",
                     "network": "icmp",
-                    "outbound": "直连"
-                },
-                {
-                    "action": "route",
-                    "network": "ntp",
                     "outbound": "直连"
                 },
                 {
@@ -764,111 +812,99 @@
                 {
                     "tag": "GeoIP-CN",
                     "type": "remote",
-                    "url": "https://ghfast.top/https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/refs/heads/sing/geo/geoip/cn.srs",
+                    "url": "https://cdn.jsdmirror.com/gh/MetaCubeX/meta-rules-dat@sing/geo/geoip/cn.srs",
                     "format": "binary",
-                    "update_interval": "1d",
-                    "download_detour": "直连"
+                    "update_interval": "1d"
                 },
                 {
                     "tag": "GeoSite-CN",
                     "type": "remote",
                     "format": "binary",
-                    "url": "https://ghfast.top/https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/refs/heads/sing/geo-lite/geosite/cn.srs",
-                    "update_interval": "1d",
-                    "download_detour": "直连"
+                    "url": "https://cdn.jsdmirror.com/gh/MetaCubeX/meta-rules-dat@sing/geo-lite/geosite/cn.srs",
+                    "update_interval": "1d"
                 },
                 {
                     "tag": "apple_ip",
                     "type": "remote",
                     "format": "binary",
-                    "url": "https://ghfast.top/https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/refs/heads/sing/geo-lite/geoip/apple.srs",
-                    "update_interval": "1d",
-                    "download_detour": "直连"
+                    "url": "https://cdn.jsdmirror.com/gh/MetaCubeX/meta-rules-dat@sing/geo-lite/geoip/apple.srs",
+                    "update_interval": "1d"
                 },
                 {
                     "tag": "apple_domain",
                     "type": "remote",
                     "format": "binary",
-                    "url": "https://ghfast.top/https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/refs/heads/sing/geo-lite/geosite/apple.srs",
-                    "update_interval": "1d",
-                    "download_detour": "直连"
+                    "url": "https://cdn.jsdmirror.com/gh/MetaCubeX/meta-rules-dat@sing/geo-lite/geosite/apple.srs",
+                    "update_interval": "1d"
                 },
                 {
                     "tag": "google_ip",
                     "type": "remote",
                     "format": "binary",
-                    "url": "https://ghfast.top/https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/refs/heads/sing/geo-lite/geoip/google.srs",
-                    "update_interval": "1d",
-                    "download_detour": "直连"
+                    "url": "https://cdn.jsdmirror.com/gh/MetaCubeX/meta-rules-dat@sing/geo-lite/geoip/google.srs",
+                    "update_interval": "1d"
                 },
                 {
                     "tag": "google_domain",
                     "type": "remote",
                     "format": "binary",
-                    "url": "https://ghfast.top/https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/refs/heads/sing/geo-lite/geosite/google.srs",
-                    "update_interval": "1d",
-                    "download_detour": "直连"
+                    "url": "https://cdn.jsdmirror.com/gh/MetaCubeX/meta-rules-dat@sing/geo-lite/geosite/google.srs",
+                    "update_interval": "1d"
                 },
                 {
                     "tag": "netflix_ip",
                     "type": "remote",
                     "format": "binary",
-                    "url": "https://ghfast.top/https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/refs/heads/sing/geo-lite/geoip/netflix.srs",
-                    "update_interval": "1d",
-                    "download_detour": "直连"
+                    "url": "https://cdn.jsdmirror.com/gh/MetaCubeX/meta-rules-dat@sing/geo-lite/geoip/netflix.srs",
+                    "update_interval": "1d"
                 },
                 {
                     "tag": "netflix_domain",
                     "type": "remote",
                     "format": "binary",
-                    "url": "https://ghfast.top/https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/refs/heads/sing/geo-lite/geosite/netflix.srs",
-                    "update_interval": "1d",
-                    "download_detour": "直连"
+                    "url": "https://cdn.jsdmirror.com/gh/MetaCubeX/meta-rules-dat@sing/geo-lite/geosite/netflix.srs",
+                    "update_interval": "1d"
                 },
                 {
                     "tag": "openai_domain",
                     "type": "remote",
                     "format": "binary",
-                    "url": "https://ghfast.top/https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/refs/heads/sing/geo/geosite/openai.srs",
-                    "update_interval": "1d",
-                    "download_detour": "直连"
+                    "url": "https://cdn.jsdmirror.com/gh/MetaCubeX/meta-rules-dat@sing/geo/geosite/openai.srs",
+                    "update_interval": "1d"
                 },
                 {
                     "tag": "telegram_ip",
                     "type": "remote",
                     "format": "binary",
-                    "url": "https://ghfast.top/https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/refs/heads/sing/geo-lite/geoip/telegram.srs",
-                    "update_interval": "1d",
-                    "download_detour": "直连"
+                    "url": "https://cdn.jsdmirror.com/gh/MetaCubeX/meta-rules-dat@sing/geo-lite/geoip/telegram.srs",
+                    "update_interval": "1d"
                 },
                 {
                     "tag": "telegram_domain",
                     "type": "remote",
                     "format": "binary",
-                    "url": "https://ghfast.top/https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/refs/heads/sing/geo-lite/geosite/telegram.srs",
-                    "update_interval": "1d",
-                    "download_detour": "直连"
+                    "url": "https://cdn.jsdmirror.com/gh/MetaCubeX/meta-rules-dat@sing/geo-lite/geosite/telegram.srs",
+                    "update_interval": "1d"
                 },
                 {
                     "tag": "youtube_domain",
                     "type": "remote",
                     "format": "binary",
-                    "url": "https://ghfast.top/https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/refs/heads/sing/geo-lite/geosite/youtube.srs",
-                    "update_interval": "1d",
-                    "download_detour": "直连"
-                },
-                {
-                    "tag": "Category-Ads",
-                    "type": "remote",
-                    "format": "binary",
-                    "update_interval": "1d",
-                    "url": "https://fastly.jsdelivr.net/gh/SagerNet/sing-geosite@rule-set/geosite-category-ads-all.srs",
-                    "download_detour": "直连"
+                    "url": "https://cdn.jsdmirror.com/gh/MetaCubeX/meta-rules-dat@sing/geo-lite/geosite/youtube.srs",
+                    "update_interval": "1d"
                 }
                 ]
             }
             }
         ' >> "$TEMP_CONFIG"
+        # Category-Ads：保留备用，不进 rule_set（避免启动下载）；启用时取消注释并加 reject 规则
+        # {
+        #   "tag": "Category-Ads",
+        #   "type": "remote",
+        #   "format": "binary",
+        #   "update_interval": "1d",
+        #   "url": "https://cdn.jsdmirror.com/gh/SagerNet/sing-geosite@rule-set/geosite-category-ads-all.srs"
+        # }
 
         ${pkgs.jq}/bin/jq . "$TEMP_CONFIG" > "$TEMP_CONFIG_JQ"
 

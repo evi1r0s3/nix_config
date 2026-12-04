@@ -1,5 +1,5 @@
 hl.on("hyprland.start", function()
-  hl.exec_cmd("hyprlock")
+  hl.exec_cmd("hyprlock-cmatrix")
   hl.exec_cmd("brightnessctl -d asus")
   -- 通知
   hl.exec_cmd("mako")
@@ -13,7 +13,7 @@ hl.on("hyprland.start", function()
   hl.exec_cmd("wl-paste --type text --watch cliphist store --Stores only text data")
   hl.exec_cmd("wl-paste --type image --watch cliphist store --Stores only image data")
   -- 输入法
-  hl.exec_cmd("fcitx5 -d --replace")
+  hl.exec_cmd("fcitx5 -d --replace --enable dbusfrontend,fcitx4frontend,ibusfrontend")
   hl.exec_cmd("fcitx5-remote -r")
   -- hl.exec_cmd('echo "Xft.dpi: 172" | xrdb -merge')
   hl.exec_cmd('xrdb ~/.Xresources')

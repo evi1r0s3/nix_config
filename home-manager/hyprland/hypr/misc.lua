@@ -24,5 +24,7 @@ hl.config({
     misc = {
         force_default_wallpaper = 0,    -- Set to 0 or 1 to disable the anime mascot wallpapers
         disable_hyprland_logo   = true, -- If true disables the random hyprland logo / anime girl background. :(
+        -- 允许透明 hyprlock 透出下方窗口（全屏 cmatrix 动态背景）
+        session_lock_xray       = true,
     },
 })

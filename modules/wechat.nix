@@ -2,20 +2,17 @@
 let
   wechat-hidpi = pkgs.symlinkJoin {
     name = "wechat";
-    paths = [
-      pkgs.wechat # need to build glibc
-    ];
+    paths = [ pkgs.wechat ];
     buildInputs = [ pkgs.makeWrapper ];
     postBuild = ''
-      #rm "$out/bin/wechat"
       wrapProgram $out/bin/wechat \
         --set QT_FONT_DPI 144 \
+        --set XCURSOR_THEME BreezeX-RosePine-Linux \
         --set XCURSOR_SIZE 48 \
+        --prefix XCURSOR_PATH : "${pkgs.rose-pine-cursor}/share/icons" \
         --set QT_SCREEN_SCALE_FACTORS 1.5 \
         --set QT_AUTO_SCREEN_SCALE_FACTOR 0 \
-        --set QT_QPA_PLATFORM wayland \
-        --set NIXOS_OZONE_WL 1 \
-        --set QT_IM_MODULE text-input-unstable-v3
+        --set QT_QPA_PLATFORM xcb
       sed -i "s|Exec=.*|Exec=$out/bin/wechat|" $out/share/applications/wechat.desktop
     '';
   };
@@ -25,34 +22,3 @@ in
     wechat-hidpi
   ];
 }
-#        --set QT_IM_MODULE fcitx \
-#        --set SDL_IM_MODULE fcitx \
-#        --set GTK_IM_MODULE fcitx \
-#        --set GLFM_IM_MODULE fcitx \
-#        --unset QT_QPA_PLATFORM \
-#        --set XMODIFIERS "@im=fcitx"
-# let
-#   wechatLauncher = pkgs.writeShellScript "wechat-ime-launcher" ''
-#     export QT_QPA_PLATFORM=xcb
-#     export QT_IM_MODULE=ibus
-#     export IBUS_USE_PORTAL=1
-#     exec ${pkgs.wechat}/bin/wechat "$@"
-#   '';
-#   wechat = pkgs.symlinkJoin {
-#     name = "wechat-with-fcitx-ibus";
-#     paths = [ pkgs.wechat ];
-#     postBuild = ''
-#       rm "$out/bin/wechat"
-#       cp ${wechatLauncher} "$out/bin/wechat"
-#       rm "$out/share/applications/wechat.desktop"
-#       substitute ${pkgs.wechat}/share/applications/wechat.desktop \
-#         "$out/share/applications/wechat.desktop" \
-#         --replace-fail "Exec=wechat " "Exec=$out/bin/wechat "
-#     '';
-#   };
-#   in
-# {  
-#   environment.systemPackages = [
-#     wechat
-#   ];
-# }

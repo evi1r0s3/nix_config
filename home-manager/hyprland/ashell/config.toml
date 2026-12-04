@@ -7,7 +7,7 @@ level = "error"
 [modules]
 left = [ "leftlogo", [ "Workspaces", "WindowTitle" ] ]
 center = [ "Tempo" ]
-right = [ "SystemInfo", "MediaPlayer", [ "Tray", "SingBox", "Privacy", "Settings" ] ]
+right = [ "SystemInfo", "MediaPlayer", [ "SingBox", "NetBird", "Tray", "GpuMode", "Privacy", "Settings" ] ]
 
 #[updates]
 #check_cmd = "checkupdates; paru -Qua"
@@ -60,7 +60,7 @@ weather_location = { City = "Nanjing" }
 weather_indicator = "IconAndTemperature"
 
 [settings]
-lock_cmd = "hyprlock &"
+lock_cmd = "hyprlock-cmatrix &"
 audio_sinks_more_cmd = "pavucontrol -t 3"
 audio_sources_more_cmd = "pavucontrol -t 4"
 wifi_more_cmd = "nm-connection-editor"
@@ -76,19 +76,48 @@ bluetooth_indicator_format = "Icon"
 brightness_indicator_format = "Icon"
 indicators = [ "IdleInhibitor", "PowerProfile", "Audio", "Microphone", "Bluetooth", "Network", "Vpn", "Battery", "Brightness" ]
 
+# Settings 面板按钮：打开与栏上相同的显卡模式菜单
+# status_command 用于按钮旁状态文案；切换 = switch-to-configuration + 重启，非每次 rebuild
 [[settings.CustomButton]]
-name = "Virtual Keyboard"
-icon = "⌨️"
-command = "/path/to/toggle-keyboard.sh"
-status_command = "/path/to/check-keyboard-status.sh"
-tooltip = "Toggle On-Screen Keyboard"
+name = "显卡模式"
+icon = "󰾲"
+command = "nvidia-prime-mode menu"
+status_command = "nvidia-prime-mode status"
+tooltip = "切换会改系统配置，且必须重启后才生效（不必每次 rebuild）"
 
+# sing-box：栏上仅图标（无节点文字）；悬停 tooltip 看状态/节点；点击打开菜单
+# alt=connected|disconnected；连接态图标吃主题 success，断开态 alert 用主题 danger 红点
 [[CustomModule]]
 name = "SingBox"
-icon = "󰏗 "
 type = "Button"
-command = "systemctl restart singbox"
-on_right_click = "systemctl stop singbox"
+icon = "󰏗"
+command = "singbox-ctl menu"
+listen_cmd = "singbox-ctl listen"
+icons.connected = "󰏗"
+icons.disconnected = ""
+alert = "disconnected"
+
+# NetBird：小鸟图标；栏上无 IP/状态文字；详情在悬停 tooltip 与菜单里
+[[CustomModule]]
+name = "NetBird"
+type = "Button"
+icon = "󱗆"
+command = "netbird-ctl menu"
+listen_cmd = "netbird-ctl listen"
+icons.connected = "󱗆"
+icons.disconnected = ""
+alert = "disconnected"
+
+# 显卡：栏上仅图标；sync→connected（独显开/绿），offload→disconnected（独显休眠/红点）
+[[CustomModule]]
+name = "GpuMode"
+type = "Button"
+icon = "󰾲"
+command = "nvidia-prime-mode menu"
+listen_cmd = "nvidia-prime-mode listen"
+icons.connected = "󰾲"
+icons.disconnected = "󰌪"
+alert = "disconnected"
 
 [[CustomModule]]
 name = "leftlogo"
@@ -131,3 +160,14 @@ base = "#FF79C6"
 
 [appearance.background_color]
 base = "#282A36"
+
+# 三个状态图标默认用主题 success（绿）；断开时由 CustomModule.alert 打出 danger 红点
+# （ashell 自定义模块无法按 listen alt 动态切换 text_color，只能静态 + alert）
+[appearance.modules.custom.SingBox]
+text_color = "success"
+
+[appearance.modules.custom.NetBird]
+text_color = "success"
+
+[appearance.modules.custom.GpuMode]
+text_color = "success"

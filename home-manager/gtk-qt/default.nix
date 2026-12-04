@@ -1,5 +1,14 @@
 { pkgs, ... }:
 {
+  home.pointerCursor = {
+    enable = true;
+    package = pkgs.rose-pine-cursor;
+    name = "BreezeX-RosePine-Linux";
+    size = 48;
+    gtk.enable = true;
+    x11.enable = true;
+  };
+
   gtk = {
     enable = true;
     theme.name = "Dracula";
@@ -23,6 +32,8 @@
     "org/gnome/desktop/interface" = {
       gtk-theme = "Dracula";
       color-scheme = "prefer-dark";
+      cursor-theme = "BreezeX-RosePine-Linux";
+      cursor-size = 48;
     };
   };
 

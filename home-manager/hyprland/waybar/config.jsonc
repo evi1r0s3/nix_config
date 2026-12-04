@@ -414,7 +414,7 @@
     "menu": "on-click",
     "menu-file": "~/.config/waybar/menus/power_menu.xml",
     "menu-actions": {
-      "lock": "hyprlock",
+      "lock": "hyprlock-cmatrix",
       "logout": "hyprctl dispatch exit",
       "shutdown": "systemctl poweroff",
       "reboot": "systemctl reboot",

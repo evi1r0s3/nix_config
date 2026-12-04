@@ -17,6 +17,7 @@ in
     pkgs.unstable.kdePackages.kwallet
     pkgs.unstable.kdePackages.polkit-kde-agent-1
     pkgs.unstable.rose-pine-hyprcursor
+    pkgs.rose-pine-cursor
     pkgs.unstable.wev
     pkgs.unstable.wl-clipboard
     pkgs.unstable.cliphist
@@ -58,23 +59,18 @@ in
       variant = "";
     };
   };
-  ##### hyprlock
-  # Disable ALL display managers completely
+  ##### 方案 A：无 greetd / 无 DM；TTY1 自动登录 + UWSM 启 Hyprland，hyprlock 当登录墙
   services.xserver.autorun = false;
   services.xserver.displayManager.lightdm.enable = false;
   services.displayManager.gdm.enable = false;
   services.displayManager.sddm.enable = false;
   services.xserver.displayManager.startx.enable = false;
-
-  # 启动到多用户目标（文本模式）而不是图形模式
   systemd.defaultUnit = lib.mkForce "multi-user.target";
-
-  # 屏蔽显示管理器服务以防止其启动
   systemd.services.display-manager.enable = false;
-  # Autologin ONLY on TTY1
-  # All other TTYs will require normal login
+
+  # 仅 TTY1 自动登录；其余 TTY 正常登录，可作救援
   services.getty.autologinUser = lib.mkDefault null;
-    systemd.services."getty@tty1" = {
+  systemd.services."getty@tty1" = {
     overrideStrategy = "asDropin";
     serviceConfig = {
       ExecStart = lib.mkForce [
@@ -84,16 +80,14 @@ in
     };
   };
 
-  # 减少 TTY 数量（默认是 6，只需要 3 个）
   services.logind.settings.Login = {
     NAutoVTs = 3;
   };
-    # Auto-start Hyprland on TTY1 only
-  # This ensures Hyprlock is the first thing users see, and that it can't just be bypassed by flipping to a dif tty
+
+  # withUWSM=true 时不能用 start-hyprland，应走 uwsm start
   environment.loginShellInit = ''
-    if [[ -z "$DISPLAY" ]] && [[ "$(tty)" == "/dev/tty1" ]]; then      
-      # Start Hyprland which will immediately show Hyprlock
-      exec start-hyprland
+    if [[ -z "$DISPLAY" ]] && [[ -z "$WAYLAND_DISPLAY" ]] && [[ "$(tty)" == "/dev/tty1" ]]; then
+      exec uwsm start -e -D Hyprland hyprland.desktop
     fi
   '';
   programs.hyprlock.enable = true;

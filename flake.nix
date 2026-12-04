@@ -114,7 +114,7 @@
                         ./modules/garbage_collect.nix
                         ./modules/security.nix
                         ./modules/sops.nix
-                        #./modules/udev_rules.nix
+                        ./modules/udev_rules.nix
                         # env
                         ./modules/zsh.nix
                         ./modules/sshd.nix
