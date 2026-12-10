@@ -18,6 +18,8 @@ hl.config({
       natural_scroll = true,
       -- 用 1、2 或 3 个手指轻触触摸板，将分别发送 LMB、RMB 和 MMB 指令。
       tap_to_click = true,
+      -- 打字防误触会把随后的 clickpad 按下当成 palm；实体键本来就没有触点，更容易被吞。
+      disable_while_typing = false,
     },
     -- 触摸设备
     -- touchdevice = {},
@@ -47,4 +49,11 @@ hl.config({
     -- 让硬件光标使用 CPU 缓冲区。在 Nvidia 上必须有硬件光标。0 - 关闭，1 - 开启，2 - 自动（仅限 Nvidia）
     use_cpu_buffer = 1,
   },
+})
+
+-- ScreenPad 被 libinput 当成第二块 clickpad（约 320mm）。手腕压着会把 BTN_LEFT
+-- 卡住，拔掉外接鼠标后主触摸板实体左键也会一起失灵。触摸屏节点仍保留。
+hl.device({
+  name = "elan9009:00-04f3:2f2a-touchpad",
+  enabled = false,
 })

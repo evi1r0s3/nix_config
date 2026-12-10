@@ -7,7 +7,7 @@ level = "error"
 [modules]
 left = [ "leftlogo", [ "Workspaces", "WindowTitle" ] ]
 center = [ "Tempo" ]
-right = [ "SystemInfo", "MediaPlayer", [ "SingBox", "NetBird", "Tray", "GpuMode", "Privacy", "Settings" ] ]
+right = [ "SystemInfo", "MediaPlayer", [ "SingBox", "NetBird", "Tray", "UsbDisk", "GpuMode", "Privacy", "Settings" ] ]
 
 #[updates]
 #check_cmd = "checkupdates; paru -Qua"
@@ -108,6 +108,18 @@ icons.connected = "󱗆"
 icons.disconnected = ""
 alert = "disconnected"
 
+# U 盘：栏上仅图标；已挂载→绿，已插入未挂载→红点，未插入→灰
+[[CustomModule]]
+name = "UsbDisk"
+type = "Button"
+icon = "󰕓"
+command = "udisk-ctl menu"
+listen_cmd = "udisk-ctl listen"
+icons.connected = "󰕓"
+icons.present = "󰉀"
+icons.disconnected = "󰋌"
+alert = "present"
+
 # 显卡：栏上仅图标；sync→connected（独显开/绿），offload→disconnected（独显休眠/红点）
 [[CustomModule]]
 name = "GpuMode"
@@ -167,6 +179,9 @@ base = "#282A36"
 text_color = "success"
 
 [appearance.modules.custom.NetBird]
+text_color = "success"
+
+[appearance.modules.custom.UsbDisk]
 text_color = "success"
 
 [appearance.modules.custom.GpuMode]

@@ -31,10 +31,11 @@ hl.bind("code:232", hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"
 hl.bind("code:232", hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle"))
 -- 其他功能按键，使用wev监控事件，可识别keycode
 -- FNF6:199,FF7: ,FF8:33,FF10:220,FF11:133,FF12:156,prtsc:107,asus_pad_switch:248,asus_pad_off:248
--- 移动/缩放：必须带 { mouse = true }（等价于 hyprlang 的 bindm）
--- 官方示例：share/hypr/hyprland.lua
-hl.bind(VAR.mainMod .. " + mouse:272", hl.dsp.window.drag(), { mouse = true })
-hl.bind(VAR.mainMod .. " + mouse:273", hl.dsp.window.resize(), { mouse = true })
+-- 不要 bind mouse:272/273，也不要给键盘绑定加 { mouse = true }：
+-- 0.57 Lua 会变成 HL.Dispatcher(drag) 而不是 bindm。
+-- 拖/缩放：按住 SUPER+LeftCtrl / SUPER+LeftAlt。
+hl.bind(VAR.mainMod .. " + CTRL_L", hl.dsp.window.drag())
+hl.bind(VAR.mainMod .. " + ALT_L", hl.dsp.window.resize())
 --
 -- Scroll through existing workspaces with VAR.mainMod + scroll
 hl.bind(VAR.mainMod .. " + mouse_down", hl.dsp.focus({ workspace = "e+1" }))
